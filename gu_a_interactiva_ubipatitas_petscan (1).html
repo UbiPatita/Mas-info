@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbiPatitas · Cómo funciona PetScan | Guía Interactiva</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            porcelana: '#E3F6F5',
+            menta: '#A7E0DB',
+            turquesa: '#5FB0C9',
+            zafiro: '#3E6D9C',
+            marino: '#2A2F63',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    @keyframes pulseEmergency {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.015); opacity: 0.94; }
+    }
+    .animate-emergency {
+      animation: pulseEmergency 1.8s infinite ease-in-out;
+    }
+    .pet-name-decoration {
+      background-image: radial-gradient(circle at 18px 18px, rgba(95,176,201,.13) 2px, transparent 3px),
+                        radial-gradient(circle at 27px 27px, rgba(62,109,156,.10) 2px, transparent 3px);
+      background-size: 42px 42px;
+    }
+  </style>
+</head>
+<body class="bg-porcelana text-marino font-sans min-h-screen flex flex-col selection:bg-menta selection:text-marino">
+
+  <!-- Toast de demostración -->
+  <div id="demo-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[92%] bg-marino text-white text-xs font-bold px-4 py-3.5 rounded-2xl shadow-2xl border border-turquesa/40 flex items-center justify-between gap-3">
+    <span id="demo-toast-text">Mensaje</span>
+    <button type="button" onclick="hideDemoToast()" class="text-menta hover:text-white font-black text-sm px-1 cursor-pointer">✕</button>
+  </div>
+
+  <!-- Cabecera fija -->
+  <header class="sticky top-0 z-40 bg-marino text-white border-b border-zafiro/40 shadow-md">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-porcelana border border-menta flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 20V14C12 12.8954 12.8954 12 14 12H20" stroke="#3E6D9C" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M44 12H50C51.1046 12 52 12.8954 52 14V20" stroke="#5FB0C9" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M12 44V50C12 51.1046 12.8954 52 14 52H20" stroke="#3E6D9C" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M44 52H50C51.1046 52 52 51.1046 52 50V44" stroke="#5FB0C9" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="22" cy="24" rx="3.4" ry="4.8" transform="rotate(-14 22 24)" fill="#2A2F63"/>
+            <ellipse cx="29" cy="20.5" rx="3.4" ry="5" transform="rotate(-4 29 20.5)" fill="#2A2F63"/>
+            <ellipse cx="36.5" cy="21" rx="3.4" ry="5" transform="rotate(8 36.5 21)" fill="#3E6D9C"/>
+            <ellipse cx="43" cy="25.5" rx="3.2" ry="4.6" transform="rotate(18 43 25.5)" fill="#5FB0C9"/>
+            <path d="M21 38.5C21 33.5 26 29.5 32 29.5C38 29.5 43 33.5 43 38.5C43 42.2 39.8 44.5 36.3 43.8C34.5 43.4 33.2 43 32 43C30.8 43 29.5 43.4 27.7 43.8C24.2 44.5 21 42.2 21 38.5Z" fill="#2A2F63"/>
+            <rect x="15" y="34.5" width="34" height="2.6" rx="1.3" fill="#A7E0DB"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-black text-base tracking-tight text-white">UbiPatitas</span>
+            <span class="font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-turquesa text-marino">PetScan</span>
+          </div>
+          <p class="text-[11px] text-menta truncate">Guía oficial de activación, privacidad y rescate</p>
+        </div>
+      </div>
+
+      <a href="https://ubipatita.github.io/UbiPatita/?id=PET-0001"
+        class="bg-turquesa hover:bg-menta text-marino font-black text-xs px-3.5 py-2 rounded-xl shadow-xs transition shrink-0">
+        Ir a la App →
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-xl mx-auto px-3 sm:px-4 py-5 space-y-6">
+
+    <!-- 1. PORTADA / DESCRIPCIÓN CORTA DE QUÉ ES Y PARA QUÉ SIRVE -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-menta/80 shadow-sm space-y-4">
+      <div class="inline-flex items-center gap-2 bg-porcelana border border-menta px-3 py-1 rounded-full text-[11px] font-extrabold text-zafiro">
+        <span>🐾 UbiPatitas · Producto PetScan</span>
+        <span>•</span>
+        <span>Sin baterías ni mensualidades</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-black text-marino leading-tight">
+        ¿Para qué sirve tu placa inteligente <span class="text-zafiro">PetScan</span>?
+      </h1>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <strong>PetScan de UbiPatitas</strong> es un sistema de identificación digital pensado para proteger a tu mascota las 24 horas. Combina una <strong>placa física resistente con código QR</strong> y una <strong>ficha médica y de identificación en línea</strong> que protege tu privacidad mientras está en casa y activa herramientas de búsqueda inmediata si alguna vez se extravía.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+        <div class="bg-porcelana/60 border border-menta rounded-2xl p-3 space-y-1">
+          <span class="text-lg">🔒</span>
+          <h2 class="text-xs font-black text-marino">Privacidad en casa</h2>
+          <p class="text-[11px] text-slate-600 leading-snug">Tus números personales permanecen ocultos mientras tu mascota está segura contigo.</p>
+        </div>
+        <div class="bg-porcelana/60 border border-menta rounded-2xl p-3 space-y-1">
+          <span class="text-lg">🚀</span>
+          <h2 class="text-xs font-black text-marino">Difusión automática</h2>
+          <p class="text-[11px] text-slate-600 leading-snug"><strong>Función única:</strong> sube directo su foto y datos a <strong>Facebook y TikTok</strong> con 1 toque.</p>
+        </div>
+        <div class="bg-porcelana/60 border border-menta rounded-2xl p-3 space-y-1">
+          <span class="text-lg">🤖</span>
+          <h2 class="text-xs font-black text-marino">WhatsApp verificado</h2>
+          <p class="text-[11px] text-slate-600 leading-snug">El contacto oficial <strong>+591 57163564</strong> te manda su ubicación GPS confirmada.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CÓMO FUNCIONA EN 3 PASOS VISUALES -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-menta/80 shadow-sm space-y-4">
+      <div>
+        <span class="text-[11px] font-black uppercase tracking-wider text-turquesa">Paso a paso</span>
+        <h2 class="text-lg sm:text-xl font-black text-marino">¿Cómo activar tu placa PetScan?</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Paso 1 -->
+        <div class="bg-porcelana/50 border border-menta rounded-2xl p-3.5 flex flex-col items-center text-center space-y-2">
+          <div class="w-16 h-16 rounded-2xl bg-white border border-menta flex items-center justify-center shadow-2xs">
+            <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+              <rect x="16" y="8" width="32" height="48" rx="6" fill="#2A2F63"/>
+              <rect x="19" y="13" width="26" height="36" rx="3" fill="#E3F6F5"/>
+              <rect x="24" y="19" width="16" height="16" rx="2" stroke="#3E6D9C" stroke-width="2.5" fill="#fff"/>
+              <path d="M27 22h4v4h-4zM33 22h4v4h-4zM27 28h4v4h-4zM33 28h4v4h-4z" fill="#2A2F63"/>
+              <path d="M21 27h22" stroke="#5FB0C9" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="text-[10px] font-black uppercase bg-marino text-white px-2.5 py-0.5 rounded-full">Paso 1</span>
+          <h3 class="text-xs font-black text-marino">Escanea el QR</h3>
+          <p class="text-[11px] text-slate-600 leading-snug">
+            Apunta la cámara de tu celular al QR de tu placa o credencial (<span class="font-mono font-bold text-zafiro">PET-XXXX</span>).
+          </p>
+        </div>
+
+        <!-- Paso 2 -->
+        <div class="bg-porcelana/50 border border-menta rounded-2xl p-3.5 flex flex-col items-center text-center space-y-2">
+          <div class="w-16 h-16 rounded-2xl bg-white border border-menta flex items-center justify-center shadow-2xs">
+            <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+              <rect x="14" y="26" width="36" height="26" rx="6" fill="#3E6D9C"/>
+              <path d="M22 26V20C22 14.5 26.5 10 32 10C37.5 10 42 14.5 42 20V26" stroke="#2A2F63" stroke-width="4" stroke-linecap="round"/>
+              <rect x="20" y="34" width="24" height="10" rx="3" fill="#E3F6F5"/>
+              <circle cx="25" cy="39" r="1.8" fill="#2A2F63"/>
+              <circle cx="30" cy="39" r="1.8" fill="#2A2F63"/>
+              <circle cx="35" cy="39" r="1.8" fill="#2A2F63"/>
+              <circle cx="40" cy="39" r="1.8" fill="#2A2F63"/>
+            </svg>
+          </div>
+          <span class="text-[10px] font-black uppercase bg-zafiro text-white px-2.5 py-0.5 rounded-full">Paso 2</span>
+          <h3 class="text-xs font-black text-marino">Registra tu PIN</h3>
+          <p class="text-[11px] text-slate-600 leading-snug">
+            Ingresa el <strong>PIN secreto de 6 dígitos</strong> incluido en tu tarjeta UbiPatitas para desbloquear el registro.
+          </p>
+        </div>
+
+        <!-- Paso 3 -->
+        <div class="bg-porcelana/50 border border-menta rounded-2xl p-3.5 flex flex-col items-center text-center space-y-2">
+          <div class="w-16 h-16 rounded-2xl bg-white border border-menta flex items-center justify-center shadow-2xs">
+            <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="24" r="11" fill="#5FB0C9"/>
+              <path d="M23 18L19 11L27 15M41 18L45 11L37 15" stroke="#2A2F63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="28.5" cy="23" r="1.6" fill="#2A2F63"/>
+              <circle cx="35.5" cy="23" r="1.6" fill="#2A2F63"/>
+              <path d="M16 50C16 41 23 36 32 36C41 36 48 41 48 50" fill="#2A2F63"/>
+              <circle cx="46" cy="46" r="9" fill="#10B981"/>
+              <path d="M42 46L45 49L50 43" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="text-[10px] font-black uppercase bg-turquesa text-marino px-2.5 py-0.5 rounded-full">Paso 3</span>
+          <h3 class="text-xs font-black text-marino">Registra tu mascota</h3>
+          <p class="text-[11px] text-slate-600 leading-snug">
+            Sube su foto, álbum, rasgos, vacunas, chip, comportamiento y tu WhatsApp de contacto.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mini vista previa del formulario de registro -->
+      <div class="bg-porcelana/70 border border-menta rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-marino">📝 Registro completo y editable cuando quieras</span>
+          <span class="font-mono text-[11px] font-extrabold bg-marino text-porcelana px-2.5 py-0.5 rounded-lg">PET-0001</span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Al validar tu PIN se habilita el formulario para cargar <strong>foto principal con recorte</strong>, <strong>álbum público de hasta 3 fotos</strong>, raza, color, tamaño, señas particulares, <strong>microchip</strong>, <strong>cartilla de vacunación</strong>, comportamiento y teléfonos de emergencia.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. SIMULADOR INTERACTIVO DE FICHA: MENÚ "PERRO EN CASA" VS "PERDIDO" -->
+    <section class="space-y-3">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-menta/80 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-wider text-turquesa">Vista previa interactiva</span>
+            <h2 class="text-lg font-black text-marino">Así se ve la ficha de tu mascota</h2>
+          </div>
+          <span class="text-[11px] font-bold text-zafiro bg-porcelana px-2.5 py-1 rounded-full border border-menta">
+            Ejemplo: Toby · PET-0024
+          </span>
+        </div>
+
+        <p class="text-xs text-slate-600">
+          Cambia entre los dos estados para comprobar cómo se protege tu privacidad en casa y qué herramientas se activan al reportarlo perdido:
+        </p>
+
+        <!-- Menú de 2 botones: Perro en casa / Perdido -->
+        <div class="grid grid-cols-2 gap-2 bg-porcelana p-1.5 rounded-2xl border border-menta">
+          <button type="button" id="btn-mode-home" onclick="setDemoPetState('home')"
+            class="py-3 px-3 rounded-xl font-black text-xs sm:text-sm bg-marino text-white shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>🏡</span>
+            <span>Perro en casa</span>
+          </button>
+          <button type="button" id="btn-mode-lost" onclick="setDemoPetState('lost')"
+            class="py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-marino hover:bg-white/70 transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>🚨</span>
+            <span>Perdido</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BANNER DE ESTADO DINÁMICO -->
+      <div id="demo-status-banner" class="rounded-3xl p-3.5 shadow-xs border border-menta bg-white text-marino flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-zafiro">🏡 Collar activo · En casa</span>
+        <span class="text-[11px] font-semibold text-slate-500">Perfil verificado</span>
+      </div>
+
+      <!-- TARJETA DE VERIFICACIÓN Y ENVÍO DE UBICACIÓN (VISIBLE EN MODO PERDIDO) -->
+      <div id="demo-lost-finder-card" class="hidden bg-gradient-to-br from-white via-rose-50/80 to-amber-50/60 rounded-3xl p-4 sm:p-5 border-2 border-rose-300 shadow-sm space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl shrink-0">
+            🐾
+          </div>
+          <div class="space-y-1 min-w-0">
+            <h3 class="text-sm sm:text-base font-black text-marino leading-snug">
+              ¡Hola! Ayúdame a mandarle mi ubicación a mi dueño 💛
+            </h3>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Cuando alguien escanea el QR de una mascota perdida, la web le pide confirmar que realmente tiene al perro frente a él antes de disparar la alerta verificada.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white border-2 border-turquesa/70 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🛡️</span>
+            <p class="text-xs font-black text-marino">Verificación previa y envío desde el WhatsApp oficial (+591 57163564)</p>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Para evitar bromas o ubicaciones falsas desde lejos, el sistema solicita escribir los <strong>4 dígitos</strong> grabados físicamente en la placa metálica (<span class="font-mono font-bold text-zafiro">COD-XXXX</span>). En el momento en que se valida ese código, <strong>nuestro contacto oficial de WhatsApp (<span class="font-mono font-bold text-marino">+591 57163564</span>) te enviará de inmediato la ubicación GPS confirmada</strong> junto al enlace de Google Maps, dándote la certeza de que quien escaneó realmente tiene a tu mascota frente a él.
+          </p>
+        </div>
+      </div>
+
+      <!-- FICHA COMPLETA DE EJEMPLO CON TODOS LOS CAMPOS DEL INDEX -->
+      <div class="bg-white rounded-3xl p-5 border border-menta/80 shadow-sm space-y-4 pet-name-decoration">
+        <div class="flex flex-col items-center text-center">
+          <div class="relative">
+            <img
+              src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=320&q=80"
+              onerror="this.src='https://placehold.co/260x260/E3F6F5/2A2F63?text=Toby'"
+              alt="Toby mascota de ejemplo"
+              class="w-32 h-32 sm:w-36 sm:h-36 rounded-full object-cover border-4 border-menta shadow-md bg-porcelana" />
+            <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 font-mono text-xs font-black bg-marino text-porcelana px-3 py-1 rounded-full shadow border border-turquesa/40">
+              PET-0024
+            </span>
+          </div>
+
+          <h3 class="mt-4 text-2xl sm:text-3xl font-black text-marino tracking-tight">
+            Toby
+          </h3>
+
+          <p class="mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-zafiro bg-porcelana px-3 py-1 rounded-full border border-menta/70">
+            <span>📍</span>
+            <span>Sopocachi, Plaza Abaroa · La Paz</span>
+          </p>
+
+          <!-- Álbum público (3 fotos) -->
+          <div class="w-full mt-4 bg-porcelana/50 border border-menta rounded-2xl p-3 text-left space-y-2">
+            <p class="text-[11px] font-black uppercase tracking-wider text-zafiro">🖼️ Álbum de fotos (hasta 3 fotos)</p>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="aspect-square rounded-xl overflow-hidden border border-menta bg-white">
+                <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=240&q=80"
+                  onerror="this.src='https://placehold.co/200x200/E3F6F5/2A2F63?text=Foto+1'"
+                  alt="Toby foto 1" class="w-full h-full object-cover" />
+              </div>
+              <div class="aspect-square rounded-xl overflow-hidden border border-menta bg-white">
+                <img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=240&q=80"
+                  onerror="this.src='https://placehold.co/200x200/E3F6F5/2A2F63?text=Foto+2'"
+                  alt="Toby foto 2" class="w-full h-full object-cover" />
+              </div>
+              <div class="aspect-square rounded-xl overflow-hidden border border-menta bg-white">
+                <img src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=240&q=80"
+                  onerror="this.src='https://placehold.co/200x200/E3F6F5/2A2F63?text=Foto+3'"
+                  alt="Toby foto 3" class="w-full h-full object-cover" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Rasgos de identificación -->
+          <div class="mt-3 w-full bg-porcelana/70 border border-menta rounded-2xl p-4 text-left shadow-2xs">
+            <p class="text-xs font-black uppercase tracking-wider text-zafiro mb-2.5">🐶 Rasgos de identificación</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-marino leading-snug">
+              <div class="bg-white/85 border border-menta/70 rounded-xl px-3 py-2.5">
+                <span class="block font-bold text-[11px] uppercase tracking-wide text-zafiro">Raza</span>
+                <span class="font-semibold text-marino">Mestizo / Cocker</span>
+              </div>
+              <div class="bg-white/85 border border-menta/70 rounded-xl px-3 py-2.5">
+                <span class="block font-bold text-[11px] uppercase tracking-wide text-zafiro">Color</span>
+                <span class="font-semibold text-marino">Dorado con pecho blanco</span>
+              </div>
+              <div class="bg-white/85 border border-menta/70 rounded-xl px-3 py-2.5">
+                <span class="block font-bold text-[11px] uppercase tracking-wide text-zafiro">Tamaño</span>
+                <span class="font-semibold text-marino">Mediano</span>
+              </div>
+              <div class="bg-white/85 border border-menta/70 rounded-xl px-3 py-2.5">
+                <span class="block font-bold text-[11px] uppercase tracking-wide text-zafiro">Señas</span>
+                <span class="font-semibold text-marino">Mancha blanca en oreja izquierda</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Microchip -->
+          <div class="mt-2 text-[11px] font-semibold text-zafiro bg-white/90 border border-menta rounded-xl px-3 py-2">
+            🔎 Microchip: <span class="font-mono font-bold text-marino">900215000847291</span>
+          </div>
+
+          <!-- Comportamiento -->
+          <div class="mt-3 w-full rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-left shadow-sm">
+            <div class="mb-2.5">
+              <p class="text-sm font-extrabold text-marino mb-0.5">🐾 Comportamiento</p>
+              <p class="text-xs leading-relaxed text-slate-600">Estas características ayudan a conocer cómo acercarse y tratar a la mascota de forma segura.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <span class="text-[11px] font-bold bg-porcelana text-marino border border-menta px-2.5 py-1 rounded-full">✓ Amigable</span>
+              <span class="text-[11px] font-bold bg-porcelana text-marino border border-menta px-2.5 py-1 rounded-full">✓ Sociable con niños</span>
+              <span class="text-[11px] font-bold bg-porcelana text-marino border border-menta px-2.5 py-1 rounded-full">✓ Con otros perros</span>
+              <span class="text-[11px] font-bold bg-porcelana text-marino border border-menta px-2.5 py-1 rounded-full">✓ Asustadizo / No correrle</span>
+            </div>
+          </div>
+
+          <!-- Botón desplegable Carnet de Vacunación -->
+          <button type="button" onclick="toggleDemoVaccines()"
+            class="mt-3 w-full bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-extrabold text-sm py-3 rounded-2xl transition cursor-pointer">
+            💉 Ver carnet de vacunación (3 vacunas registradas)
+          </button>
+
+          <div id="demo-vaccines-drawer" class="hidden w-full mt-2 bg-amber-50/70 border border-amber-200 rounded-2xl p-3 text-left space-y-2 text-xs">
+            <div class="bg-white border border-amber-200 rounded-xl p-2.5">
+              <strong class="text-marino">Séxtuple Canina</strong>
+              <p class="text-[11px] text-slate-600">Aplicada: 14/03/2026 · Próxima: 14/03/2027 · Vet. San Roque</p>
+            </div>
+            <div class="bg-white border border-amber-200 rounded-xl p-2.5">
+              <strong class="text-marino">Antirrábica</strong>
+              <p class="text-[11px] text-slate-600">Aplicada: 20/05/2026 · Próxima: 20/05/2027 · Campaña Municipal</p>
+            </div>
+            <div class="bg-white border border-amber-200 rounded-xl p-2.5">
+              <strong class="text-marino">Desparasitación interna</strong>
+              <p class="text-[11px] text-slate-600">Aplicada: 10/10/2026 · Próxima: 10/01/2027</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Salud y cuidados importantes -->
+        <div class="bg-porcelana/80 border border-turquesa/50 rounded-2xl p-3.5 space-y-1">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-marino uppercase tracking-wide">
+            <span>🩺</span>
+            <span>Salud y Cuidados Importantes</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Alérgico al pollo. Toma protector hepático cada mañana con su alimento.
+          </p>
+        </div>
+
+        <!-- CUADRO DE PRIVACIDAD ACTIVA (CUANDO ESTÁ EN CASA) -->
+        <div id="demo-home-privacy-box" class="bg-porcelana/70 border border-menta rounded-2xl p-4 text-center space-y-1.5">
+          <p class="text-xs sm:text-sm font-extrabold text-marino">🔒 Privacidad activa · Mascota en casa</p>
+          <p class="text-xs text-zafiro leading-relaxed">
+            Por privacidad del dueño, los números de contacto directo se muestran cuando esta mascota está reportada como <strong>Perdida</strong>.
+          </p>
+        </div>
+
+        <!-- CONTACTO DEL DUEÑO REVELADO (CUANDO ESTÁ PERDIDO) -->
+        <div id="demo-lost-contact-box" class="hidden pt-1 space-y-2.5">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+            <p class="text-xs font-extrabold text-emerald-900">🔓 Contacto directo revelado por alerta activa</p>
+            <p class="text-[11px] text-emerald-800">Cualquier persona que encuentre a Toby ahora puede llamarte, escribirte o enviarte su ubicación GPS.</p>
+          </div>
+
+          <a href="https://wa.me/59157163564?text=Hola%2C%20vi%20el%20perfil%20de%20ejemplo%20de%20Toby%20(PET-0024)%20en%20UbiPatitas." target="_blank" rel="noopener noreferrer"
+            class="w-full bg-[#25D366] hover:bg-[#1fb858] text-slate-950 font-black text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
+            <span>💬 Escribir por WhatsApp al dueño</span>
+          </a>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="showDemoToast('📞 En una ficha perdida real, este botón marca directo al teléfono del dueño.')"
+              class="bg-zafiro hover:bg-marino text-white font-extrabold text-xs py-3 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+              <span>📞 Llamar (+591 57163564)</span>
+            </button>
+            <button type="button" onclick="showDemoToast('📍 Abre WhatsApp con las coordenadas GPS de quien encontró a la mascota.')"
+              class="bg-turquesa hover:bg-zafiro text-marino hover:text-white font-extrabold text-xs py-3 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+              <span>📍 Enviar ubicación GPS</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EXPLICACIÓN DEL PANEL "SOY EL DUEÑO · ADMINISTRAR INFORMACIÓN" -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-menta/80 shadow-sm space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-porcelana border border-menta flex items-center justify-center text-xl shrink-0">
+          🔑
+        </div>
+        <div>
+          <span class="text-[11px] font-black uppercase tracking-wider text-turquesa">Control total con tu PIN</span>
+          <h2 class="text-lg sm:text-xl font-black text-marino">¿Cómo funciona "Administrar información"?</h2>
+          <p class="text-xs text-slate-600 leading-relaxed mt-1">
+            Debajo de la ficha de tu mascota encontrarás el botón <strong>🔑 Soy el dueño · Administrar información</strong>. Para entrar debes ingresar tu <strong>PIN secreto de 6 dígitos</strong>; así nadie más puede alterar el estado o los datos de tu peludo.
+          </p>
+        </div>
+      </div>
+
+      <!-- Cuadro visual de lo que aparece dentro de Administrar información -->
+      <div class="bg-porcelana/45 border-2 border-menta rounded-3xl p-4 space-y-3">
+        <p class="text-xs font-black text-marino">📋 Esto es lo que encontrarás dentro de tu panel privado:</p>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="bg-white border border-menta rounded-2xl p-3">
+            <span class="font-black text-zafiro uppercase text-[10px]">1 · Estado de la placa</span>
+            <p class="font-bold text-marino mt-0.5">🏡 En casa (Activo) / 🚨 ¡Marcar Perdido!</p>
+            <p class="text-slate-600 mt-0.5">Cambia el estado en segundos. El bot de WhatsApp solo te envía alertas cuando la placa está en modo <strong>Perdido</strong>.</p>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+            <span class="font-black text-amber-900 uppercase text-[10px]">2 · Modo vacaciones</span>
+            <p class="font-bold text-marino mt-0.5">🏖️ Configurar cuidador temporal</p>
+            <p class="text-slate-600 mt-0.5">Si sales de viaje, puedes asignar temporalmente el nombre y WhatsApp de la persona o guardería que cuida a tu mascota.</p>
+          </div>
+
+          <div class="bg-white border border-menta rounded-2xl p-3">
+            <span class="font-black text-zafiro uppercase text-[10px]">3 · Editar información</span>
+            <p class="font-bold text-marino mt-0.5">✏️ Editar información, rasgos o fotos</p>
+            <p class="text-slate-600 mt-0.5">Actualiza fotos, álbum, vacunas, dirección o teléfonos en cualquier momento sin cambiar de placa.</p>
+          </div>
+
+          <div class="bg-white border border-menta rounded-2xl p-3">
+            <span class="font-black text-zafiro uppercase text-[10px]">4 · Color de la ficha</span>
+            <p class="font-bold text-marino mt-0.5">🎨 Azul original · Rosa suave · Negro elegante</p>
+            <p class="text-slate-600 mt-0.5">Personaliza el estilo visual de la ficha pública de tu mascota.</p>
+          </div>
+
+          <div class="bg-white border border-menta rounded-2xl p-3">
+            <span class="font-black text-zafiro uppercase text-[10px]">5 · Últimas informaciones</span>
+            <p class="font-bold text-marino mt-0.5">🗺️ Historial de escaneos y ubicaciones verificadas</p>
+            <p class="text-slate-600 mt-0.5">Revisa fecha, hora y enlace directo a Google Maps de los avistamientos confirmados.</p>
+          </div>
+
+          <div class="bg-white border border-menta rounded-2xl p-3">
+            <span class="font-black text-zafiro uppercase text-[10px]">6 · Difusión y cartel</span>
+            <p class="font-bold text-marino mt-0.5">📣 Copiar aviso para redes · 🖼️ Cartel "SE BUSCA" (PNG)</p>
+            <p class="text-slate-600 mt-0.5">Genera al instante el texto listo para grupos y descarga un afiche con su foto, rasgos y tu WhatsApp.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. QUÉ PASA CUANDO MARCAS PERDIDO + PUBLICACIÓN EN REDES + CARTEL + COPIAR AVISO -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-rose-200 shadow-sm space-y-4">
+      <div class="bg-rose-50 border border-rose-300 rounded-2xl p-4 space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-block text-[11px] font-black uppercase tracking-wider text-rose-700 animate-emergency">
+            🚨 ¡Marcaste Perdido! · Esto ocurre al instante
+          </span>
+          <span class="text-[10px] font-black uppercase bg-marino text-porcelana px-2.5 py-0.5 rounded-full">
+            ⭐ Función única en el mercado
+          </span>
+        </div>
+        <h2 class="text-lg font-black text-marino">Publicación directa y automática en Facebook y TikTok</h2>
+        <p class="text-xs text-slate-700 leading-relaxed">
+          A diferencia de cualquier otra placa del mercado, en <strong>UbiPatitas · PetScan</strong> no tienes que perder minutos valiosos diseñando avisos ni pidiendo favor para que publiquen tu caso. Con solo presionar <strong>🚨 ¡Marcar Perdido!</strong>, nuestro sistema automatizado toma <strong>la foto real de tu mascota, su nombre, rasgos físicos, zona de extravío y enlace directo a su ficha GPS</strong> y los <strong>sube directamente a nuestras páginas oficiales de Facebook y TikTok</strong> en segundos, multiplicando el alcance entre vecinos y rescatistas.
+        </p>
+      </div>
+
+      <!-- Detalle visual de los 2 canales donde se sube directamente la foto -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-blue-950">📘 Facebook UbiPatitas</span>
+            <span class="text-[10px] font-extrabold bg-blue-600 text-white px-2 py-0.5 rounded-full">Automático</span>
+          </div>
+          <p class="text-[11px] text-slate-700 leading-snug">
+            Sube su foto en alta calidad junto con el reporte completo de <strong>SE BUSCA</strong> y el botón directo para que cualquiera pueda compartirlo en grupos locales.
+          </p>
+        </div>
+
+        <div class="bg-slate-900 text-white border border-slate-700 rounded-2xl p-3.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-white">🎵 TikTok @ubipatita</span>
+            <span class="text-[10px] font-extrabold bg-turquesa text-marino px-2 py-0.5 rounded-full">Automático</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-snug">
+            Publica directamente la alerta visual con la foto y datos clave de tu mascota para alcanzar rápidamente a la comunidad cercana de tu ciudad.
+          </p>
+        </div>
+      </div>
+
+      <!-- Vista previa de lo que se sube a redes sociales -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-marino text-white flex items-center justify-center text-sm font-black">🐾</div>
+            <div>
+              <p class="text-xs font-black text-marino">UbiPatitas · Publicación automática en redes</p>
+              <p class="text-[10px] text-slate-500">Facebook · TikTok · Comunidad solidaria</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full">SE BUSCA</span>
+        </div>
+
+        <div id="demo-social-post-text" class="bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 whitespace-pre-line leading-relaxed font-medium">🚨 SE BUSCA · MASCOTA PERDIDA (PET-0024) 🚨
+🐾 Nombre: Toby
+📍 Zona: Sopocachi, Plaza Abaroa · La Paz
+🐶 Rasgos: Raza: Mestizo / Cocker · Color: Dorado con pecho blanco · Tamaño: Mediano · Señas: Mancha blanca en oreja izquierda
+📞 WhatsApp / Llamadas: +591 57163564
+🔎 Ficha y ubicación GPS aquí: https://ubipatita.github.io/UbiPatita/?id=PET-0024</div>
+
+        <!-- Imagen adjunta en la publicación automática -->
+        <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-2xs">
+          <img
+            src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=800&q=80"
+            onerror="this.src='https://placehold.co/600x400/E3F6F5/2A2F63?text=Foto+de+Toby+(PET-0024)'"
+            alt="Foto de Toby subida automáticamente en la publicación de SE BUSCA"
+            class="w-full h-56 sm:h-64 object-cover" />
+          <div class="bg-rose-600 text-white px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] font-black">
+            <span>🚨 SE BUSCA · TOBY (PET-0024)</span>
+            <span class="bg-white/20 px-2 py-0.5 rounded-full">📸 Foto adjunta automáticamente</span>
+          </div>
+        </div>
+
+        <!-- Enlaces reales de redes sociales de UbiPatitas -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1">
+          <span class="font-bold text-marino">Redes oficiales UbiPatitas:</span>
+          <div class="flex flex-wrap items-center gap-3 font-extrabold text-zafiro">
+            <a href="https://www.facebook.com/share/1UHp9typFA/" target="_blank" rel="noopener noreferrer" class="underline hover:text-marino">Facebook UbiPatitas</a>
+            <a href="https://www.instagram.com/ubipatita?knvt=MmwxNmhva3M5YnFv" target="_blank" rel="noopener noreferrer" class="underline hover:text-marino">Instagram @ubipatita</a>
+            <a href="https://www.tiktok.com/@ubipatita" target="_blank" rel="noopener noreferrer" class="underline hover:text-marino">TikTok @ubipatita</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones prácticas: Copiar aviso + Descargar Cartel PNG -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" onclick="copyDemoSocialAviso()"
+          class="w-full bg-porcelana hover:bg-menta text-marino border border-turquesa font-extrabold text-xs py-3 px-3 rounded-2xl transition cursor-pointer">
+          📣 Copiar aviso para buscarlo
+        </button>
+        <button type="button" onclick="downloadDemoPosterPng()"
+          class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs py-3 px-3 rounded-2xl shadow-xs transition cursor-pointer">
+          🖼️ Descargar cartel "SE BUSCA" (PNG)
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. APARTADO DE MASCOTAS PERDIDAS + VERIFICACIÓN PREVIA Y BOT DE WHATSAPP -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-menta/80 shadow-sm space-y-4">
+      <div>
+        <span class="text-[11px] font-black uppercase tracking-wider text-rose-600">🚨 Red Solidaria UbiPatitas</span>
+        <h2 class="text-lg sm:text-xl font-black text-marino">Tablero de Mascotas Perdidas y Verificación GPS</h2>
+        <p class="text-xs text-slate-600 leading-relaxed mt-1">
+          Todas las mascotas reportadas como perdidas aparecen automáticamente en la pestaña <strong>🚨 Mascotas perdidas</strong> de la aplicación web (<span class="font-mono text-zafiro">https://ubipatita.github.io/UbiPatita/?id=PET-XXXX</span>), donde cualquier vecino puede buscarlas por nombre, barrio o código.
+        </p>
+      </div>
+
+      <div class="bg-porcelana/65 border border-menta rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-black text-marino">🛡️ ¿Cómo funciona la verificación cuando escanean su QR?</h3>
+
+        <div class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-marino text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <p>
+              <strong>Contacto abierto vs. ubicación verificada:</strong> Cuando tu mascota está perdida, las personas que entran a su ficha pueden escribirte o mandarte su ubicación manualmente por WhatsApp, pero esa ubicación <strong>solo cuenta como verificada cuando la envía nuestro bot de WhatsApp</strong>.
+            </p>
+          </div>
+
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-zafiro text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <p>
+              <strong>Validación del código físico de la placa:</strong> Al tocar <em>"Ayúdame a mandar mi ubicación a mi dueño"</em>, el sistema pide ingresar los <strong>4 dígitos grabados físicamente en la placa metálica</strong> (<span class="font-mono font-bold text-marino">COD-XXXX</span>). Como ese código solo lo ve quien tiene al perro enfrente, se filtran reportes falsos.
+            </p>
+          </div>
+
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <p>
+              <strong>Ubicación confirmada desde nuestro WhatsApp oficial (<span class="font-mono font-bold text-marino">+591 57163564</span>):</strong> En el instante en que el código de la placa se valida, nuestro <strong>número oficial de WhatsApp (+591 57163564)</strong> te envía directamente un mensaje con la <strong>ubicación GPS confirmada</strong> y el enlace exacto a Google Maps, garantizando que el reporte es real y que tu mascota fue vista en ese punto.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta destacada del contacto oficial de WhatsApp -->
+      <div class="bg-emerald-50/90 border-2 border-emerald-300 rounded-2xl p-4 space-y-1.5">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">✅</span>
+          <p class="text-xs sm:text-sm font-black text-emerald-950">
+            Guarda nuestro contacto oficial de WhatsApp: <span class="font-mono underline">+591 57163564</span>
+          </p>
+        </div>
+        <p class="text-[11px] text-emerald-900 leading-relaxed">
+          Desde este número oficial recibirás las notificaciones verificadas con la <strong>ubicación GPS confirmada</strong> cada vez que alguien valide el código físico de la placa de tu mascota perdida.
+        </p>
+      </div>
+
+      <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+        <a href="https://ubipatita.github.io/UbiPatita/?id=PET-0001"
+          class="flex-1 bg-marino hover:bg-zafiro text-white font-black text-xs sm:text-sm py-3.5 px-4 rounded-2xl text-center shadow-sm transition">
+          🐾 Abrir aplicación UbiPatitas
+        </a>
+        <a href="https://wa.me/59157163564?text=Hola%20UbiPatitas%2C%20tengo%20una%20consulta%20sobre%20mi%20placa%20PetScan" target="_blank" rel="noopener noreferrer"
+          class="bg-[#25D366] hover:bg-[#1fb858] text-slate-950 font-black text-xs sm:text-sm py-3.5 px-4 rounded-2xl text-center shadow-sm transition">
+          💬 WhatsApp Oficial (+591 57163564)
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="w-full max-w-xl mx-auto px-4 pb-8 pt-2">
+    <div class="bg-white/90 rounded-3xl p-4 border border-menta/70 text-center space-y-2">
+      <p class="text-xs font-extrabold text-marino">UbiPatitas Bolivia · Producto PetScan</p>
+      <div class="flex flex-wrap items-center justify-center gap-4 text-[11px] font-bold text-zafiro">
+        <a href="https://www.facebook.com/share/1UHp9typFA/" target="_blank" rel="noopener noreferrer" class="hover:text-marino underline">Facebook</a>
+        <a href="https://www.instagram.com/ubipatita?knvt=MmwxNmhva3M5YnFv" target="_blank" rel="noopener noreferrer" class="hover:text-marino underline">Instagram @ubipatita</a>
+        <a href="https://www.tiktok.com/@ubipatita" target="_blank" rel="noopener noreferrer" class="hover:text-marino underline">TikTok @ubipatita</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let demoToastTimer = null;
+
+    function showDemoToast(msg) {
+      const box = document.getElementById('demo-toast');
+      const txt = document.getElementById('demo-toast-text');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      if (demoToastTimer) clearTimeout(demoToastTimer);
+      demoToastTimer = setTimeout(() => {
+        hideDemoToast();
+      }, 4200);
+    }
+
+    function hideDemoToast() {
+      document.getElementById('demo-toast')?.classList.add('hidden');
+    }
+
+    function setDemoPetState(mode) {
+      const btnHome = document.getElementById('btn-mode-home');
+      const btnLost = document.getElementById('btn-mode-lost');
+      const banner = document.getElementById('demo-status-banner');
+      const finderCard = document.getElementById('demo-lost-finder-card');
+      const homePrivacy = document.getElementById('demo-home-privacy-box');
+      const lostContact = document.getElementById('demo-lost-contact-box');
+
+      if (mode === 'lost') {
+        if (btnLost) {
+          btnLost.className = 'py-3 px-3 rounded-xl font-black text-xs sm:text-sm bg-rose-600 text-white shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5';
+        }
+        if (btnHome) {
+          btnHome.className = 'py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-marino hover:bg-white/70 transition cursor-pointer flex items-center justify-center gap-1.5';
+        }
+        if (banner) {
+          banner.className = 'rounded-3xl p-4 shadow-sm border-2 border-rose-400 bg-rose-50 text-rose-950 space-y-1';
+          banner.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-rose-700 animate-emergency">
+                🚨 ALERTA DE MASCOTA PERDIDA
+              </span>
+              <span class="text-[11px] font-bold text-rose-700">Activa ahora</span>
+            </div>
+            <p class="text-xs font-semibold text-rose-900">
+              Si ves a <strong>Toby</strong>, por favor ayúdalo a volver a casa o contacta de inmediato a su familia.
+            </p>
+          `;
+        }
+        finderCard?.classList.remove('hidden');
+        homePrivacy?.classList.add('hidden');
+        lostContact?.classList.remove('hidden');
+      } else {
+        if (btnHome) {
+          btnHome.className = 'py-3 px-3 rounded-xl font-black text-xs sm:text-sm bg-marino text-white shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5';
+        }
+        if (btnLost) {
+          btnLost.className = 'py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-marino hover:bg-white/70 transition cursor-pointer flex items-center justify-center gap-1.5';
+        }
+        if (banner) {
+          banner.className = 'rounded-3xl p-3.5 shadow-xs border border-menta bg-white text-marino flex items-center justify-between gap-2';
+          banner.innerHTML = `
+            <span class="text-xs font-extrabold text-zafiro">🏡 Collar activo · En casa</span>
+            <span class="text-[11px] font-semibold text-slate-500">Perfil verificado</span>
+          `;
+        }
+        finderCard?.classList.add('hidden');
+        homePrivacy?.classList.remove('hidden');
+        lostContact?.classList.add('hidden');
+      }
+    }
+
+    function toggleDemoVaccines() {
+      const drawer = document.getElementById('demo-vaccines-drawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function copyDemoSocialAviso() {
+      const textEl = document.getElementById('demo-social-post-text');
+      const text = textEl ? textEl.textContent : '';
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showDemoToast('📣 Aviso de ejemplo copiado al portapapeles.');
+    }
+
+    function downloadDemoPosterPng() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 1040;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#E3F6F5';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#2A2F63';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+      ctx.fillStyle = '#DC2626';
+      ctx.fillRect(18, 18, canvas.width - 36, 132);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 44px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SE BUSCA · MASCOTA PERDIDA', canvas.width / 2, 98);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(canvas.width / 2, 315, 135, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#3E6D9C';
+      ctx.lineWidth = 8;
+      ctx.stroke();
+
+      ctx.fillStyle = '#2A2F63';
+      ctx.font = 'bold 40px sans-serif';
+      ctx.fillText('🐾 TOBY', canvas.width / 2, 328);
+
+      ctx.font = 'bold 50px sans-serif';
+      ctx.fillText('Toby', canvas.width / 2, 520);
+
+      ctx.font = 'bold 28px monospace';
+      ctx.fillStyle = '#3E6D9C';
+      ctx.fillText('Placa ID: PET-0024', canvas.width / 2, 568);
+
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillStyle = '#2A2F63';
+      ctx.fillText('📍 Zona: Sopocachi, Plaza Abaroa · La Paz', canvas.width / 2, 635);
+
+      ctx.font = '23px sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.fillText('Raza: Mestizo / Cocker · Color: Dorado · Tamaño: Mediano', canvas.width / 2, 688);
+      ctx.fillText('Señas: Mancha blanca en oreja izquierda', canvas.width / 2, 732);
+
+      ctx.fillStyle = '#2A2F63';
+      ctx.fillRect(60, 785, canvas.width - 120, 120);
+
+      ctx.fillStyle = '#A7E0DB';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('SI LO VES, ESCRIBE O LLAMA AL DUEÑO:', canvas.width / 2, 830);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 38px sans-serif';
+      ctx.fillText('📞 +591 57163564', canvas.width / 2, 882);
+
+      ctx.fillStyle = '#3E6D9C';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('UbiPatitas · PetScan · Escanea su placa QR para enviar ubicación', canvas.width / 2, 965);
+
+      const link = document.createElement('a');
+      link.download = 'ejemplo-se-busca-PET-0024.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showDemoToast('🖼️ Cartel de ejemplo "SE BUSCA" descargado en PNG.');
+    }
+  </script>
+</body>
+</html>
